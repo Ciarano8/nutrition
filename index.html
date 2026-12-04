@@ -188,9 +188,11 @@ const S = Object.assign({
   prompt: DEFAULT_PROMPT,
   saved: [],
   today: null,          // 今日菜單：{at, from, items}；只有再次「儲存為今日菜單」才會被覆蓋
+  editingSaved: null,   // 從「已儲存」載入計算機修改時，記住是哪一組（儲存時可選擇取代它）
   recent: {},
 }, load() || {});
 const db = () => S.db || BUNDLED_DB;
+const editingSet = () => S.editingSaved ? S.saved.find(x => x.id === S.editingSaved) || null : null;   // 套餐被刪掉就自動視為沒在修改
 const findFood = name => db().find(f => f.name === name);
 
 let view = {tab:"calc", sub:null, openId:null};
@@ -360,7 +362,8 @@ function renderTotals(){
      <div class="macros"><span class="c"><b>碳 ${g1(t.c)}</b></span><span class="p"><b>蛋 ${g1(t.p)}</b></span><span class="f"><b>脂 ${g1(t.f)}</b></span></div>`;
 }
 function renderCalc(){
-  $app.innerHTML = `<header class="head"><h1>營養素計算機</h1><small>${S.sample ? '<span class="tag">範例，直接改就好</span>' : `資料 ${S.dbAt || BUNDLED_AT}`}</small></header>
+  const src = editingSet();
+  $app.innerHTML = `<header class="head"><h1>營養素計算機</h1><small>${src ? `<span class="tag">修改中：${esc(src.name)}</span>` : S.sample ? '<span class="tag">範例，直接改就好</span>' : `資料 ${S.dbAt || BUNDLED_AT}`}</small></header>
     <div class="stack" id="cards">${S.items.map(itemCard).join("")}</div>
     <div class="btns">
       <button class="btn dashed" data-act="add">＋ 新增品項</button>
@@ -458,7 +461,7 @@ function renderSettings(){
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612041551</p>
+    <p class="hint" style="text-align:center">App 版本 202612041558</p>
   </div>`;
 }
 /* 碳蛋脂推算的熱量和填的熱量差很多時提醒（例如把一份的數值填成每 100g） */
@@ -579,22 +582,32 @@ document.addEventListener("click", async e => {
     case "back": view.sub = null; render(); break;
     case "copy": copy(toText(S.items)); break;
     case "copySaved": { const s = current(); if(s) copy(toText(s.items)) } break;
-    case "save": sheet(`<h2>儲存這組</h2><div class="field"><label>名稱<input id="saveName" placeholder="例如：健身日午餐" maxlength="40"></label></div>
-      <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="saveOk">儲存</button></div>`);
-      setTimeout(()=>document.getElementById("saveName")?.focus(), 50); break;
+    case "save": { const src = editingSet();
+      sheet(`<h2>儲存這組</h2>
+        ${src ? `<p class="hint">這組是從「${esc(src.name)}」載入來修改的。</p>
+          <button class="btn primary" data-act="saveReplace">取代「${esc(src.name)}」</button>
+          <p class="hint" style="margin-top:4px">或另存成新的一組：</p>` : ""}
+        <div class="field"><label>名稱<input id="saveName" placeholder="例如：健身日午餐" maxlength="40"></label></div>
+        <div class="btns two"><button class="btn" data-close>取消</button><button class="btn ${src ? "" : "primary"}" data-act="saveOk">${src ? "另存新的一組" : "儲存"}</button></div>`);
+      if(!src) setTimeout(()=>document.getElementById("saveName")?.focus(), 50) } break;
     case "saveOk": { const name = document.getElementById("saveName").value.trim() || `未命名 ${S.saved.length+1}`;
       S.saved.unshift({id:uid(), name, at:Date.now(), items:S.items.filter(it=>calc(it).ok).map(it=>({...it, id:uid()}))});
-      save(); closeSheet(); toast(`已儲存「${name}」`) } break;
+      S.editingSaved = null; save(); closeSheet(); if(view.tab === "calc" && !view.sub) renderCalc(); toast(`已儲存「${name}」`) } break;
+    case "saveReplace": { const src = editingSet(); if(!src) break;
+      const items = S.items.filter(it=>calc(it).ok).map(it=>({...it, id:uid()}));
+      if(!items.length){ toast("還沒有填好的品項"); break }
+      src.items = items; src.at = Date.now();                 // 名稱和在清單裡的位置都不變
+      S.editingSaved = null; save(); closeSheet(); if(view.tab === "calc" && !view.sub) renderCalc(); toast(`已取代「${src.name}」`) } break;
     case "saveToday": askSaveToday(S.items, ""); break;
     case "saveTodaySaved": { const s = current(); if(s) askSaveToday(s.items, `「${s.name}」`) } break;
     case "saveTodayOk": if(pendingToday) commitToday(); break;
     case "copyToday": if(S.today) copy(toText(S.today.items)); break;
     case "editToday": if(!S.today) break;
-      S.items = S.today.items.map(it=>({...it, id:uid()})); S.sample = false; save();
+      S.items = S.today.items.map(it=>({...it, id:uid()})); S.sample = false; S.editingSaved = null; save();
       view = {tab:"calc", sub:null, openId:null}; render(); window.scrollTo(0,0); toast("已載入今日菜單，改完可再存回去"); break;
     case "closeSaved": view.openId = null; render(); break;
     case "editSaved": { const s = current(); if(!s) break;
-      S.items = s.items.map(it=>({...it, id:uid()})); S.sample = false; save();
+      S.items = s.items.map(it=>({...it, id:uid()})); S.sample = false; S.editingSaved = s.id; save();
       view = {tab:"calc", sub:null, openId:null}; render(); window.scrollTo(0,0); toast(`已載入「${s.name}」，改完可再儲存`) } break;
     case "delSaved": { const s = current(); if(!s) break;
       sheet(`<h2>刪除「${esc(s.name)}」？</h2><p class="hint">刪除後無法復原。</p>
