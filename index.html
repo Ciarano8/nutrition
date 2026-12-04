@@ -39,7 +39,7 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px calc(150px + env(safe-area-inset-bottom,0px))}
 h1{font-family:var(--serif);font-weight:700;font-size:1.6rem;letter-spacing:.02em;margin:0;text-wrap:balance}
@@ -461,7 +461,7 @@ function renderSettings(){
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612041558</p>
+    <p class="hint" style="text-align:center">App 版本 202612041613</p>
   </div>`;
 }
 /* 碳蛋脂推算的熱量和填的熱量差很多時提醒（例如把一份的數值填成每 100g） */
@@ -645,6 +645,41 @@ if(!S.syncUrl && SYNC_URL.startsWith("https://")) S.syncUrl = SYNC_URL;
 
 render();
 autoSync();
+
+/* ===== 已儲存明細：往右滑回清單 ===== */
+(function(){
+  const el = $app;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let sx = 0, sy = 0, dx = 0, track = false, horiz = null;
+  const active = () => view.tab === "saved" && view.openId && !$layer.innerHTML;
+  el.addEventListener("touchstart", e => {
+    track = false;
+    if(!active() || e.touches.length !== 1) return;
+    const tw = e.target.closest(".tablewrap");
+    if(tw && tw.scrollLeft > 0) return;              // 表格已經往右捲過，讓它自己捲回來
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; horiz = null; track = true;
+  }, {passive:true});
+  el.addEventListener("touchmove", e => {
+    if(!track) return;
+    const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+    if(horiz === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) horiz = mx > 0 && Math.abs(mx) > Math.abs(my) * 1.2;
+    if(!horiz) return;
+    dx = Math.max(0, mx);
+    if(!reduce){ el.style.transform = `translateX(${dx * 0.5}px)`; el.style.opacity = String(1 - Math.min(dx / 600, .4)) }
+  }, {passive:true});
+  const end = () => {
+    if(!track) return;
+    track = false;
+    const go = horiz && dx > 80;
+    if(!reduce){
+      el.style.transition = "transform .18s ease, opacity .18s ease"; el.style.transform = ""; el.style.opacity = "";
+      setTimeout(() => { el.style.transition = "" }, 200);
+    }
+    if(go){ view.openId = null; render(); window.scrollTo(0, 0) }
+  };
+  el.addEventListener("touchend", end);
+  el.addEventListener("touchcancel", () => { dx = 0; end() });
+})();
 </script>
 
 <script>
