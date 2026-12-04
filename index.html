@@ -89,8 +89,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .btns.two{display:grid;grid-template-columns:1fr 1fr}
 
 /* 表格 */
-.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+/* 表頭往下捲時固定在畫面頂端：外框用 overflow:clip（不能用 auto，否則 sticky 會失效） */
+.tablewrap{overflow:clip;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+thead th{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--surface);box-shadow:inset 0 -1px 0 var(--line)}
 th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:12px}
 th:last-child,td:last-child{padding-right:12px}
@@ -461,7 +463,7 @@ function renderSettings(){
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612041613</p>
+    <p class="hint" style="text-align:center">App 版本 202612041706</p>
   </div>`;
 }
 /* 碳蛋脂推算的熱量和填的熱量差很多時提醒（例如把一份的數值填成每 100g） */
