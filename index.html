@@ -37,6 +37,7 @@
   --accent:#DB7A55; --accent-ink:#1E1B17; --accent-soft:#43302A; --danger:#E0705C; --ok:#8DB585;
   --carb:#D6AC55; --prot:#DB7A55; --fat:#A3B477; color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}   /* .row 等元件有 display:grid，要強制隱藏才會生效 */
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -46,6 +47,12 @@ h1{font-family:var(--serif);font-weight:700;font-size:1.6rem;letter-spacing:.02e
 h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin:0}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .head small{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.head .ttl{display:flex;align-items:center;gap:10px;min-width:0}
+.clr{font:inherit;font-size:.78rem;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);cursor:pointer;flex:none}
+.clr:hover{border-color:var(--danger);color:var(--danger)}
+.tmpname{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:6px 0 2px}
+.tmpname b{font-size:1rem}
+.tmpname .hint{flex-basis:100%}
 .stack{display:flex;flex-direction:column;gap:12px}
 .muted{color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
@@ -163,7 +170,7 @@ nav button[aria-current="page"]{color:var(--accent)}
 
 <script>
 /* ===== 食物資料（Food DB 2026-11-24 匯出；同步後以手機內的最新版為準） ===== */
-const BUNDLED_DB = [{"cat":"蛋白質","name":"煎蛋","unit":"1顆","grams":46.0,"basis":"生重","p100":[143.0,0.7,12.6,9.5],"pu":[65.8,0.3,5.8,4.4],"ratio":null,"oil":5.0,"pref":""},{"cat":"蛋白質","name":"雞胸肉","unit":"100g","grams":100.0,"basis":"生重","p100":[120.0,0.0,22.5,2.6],"pu":[120.0,0.0,22.5,2.6],"ratio":0.75,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"豬里肌","unit":"100g","grams":100.0,"basis":"生重","p100":[119.0,0.0,21.6,3.9],"pu":[119.0,0.0,21.6,3.9],"ratio":0.75,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"蝦仁","unit":"100g","grams":100.0,"basis":"生重","p100":[85.0,0.2,20.1,0.5],"pu":[85.0,0.2,20.1,0.5],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蛋白質","name":"鮭魚去皮","unit":"100g","grams":100.0,"basis":"生重","p100":[208.0,0.0,20.4,13.4],"pu":[208.0,0.0,20.4,13.4],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蛋白質","name":"白肉魚","unit":"100g","grams":100.0,"basis":"生重","p100":[82.0,0.0,17.9,0.7],"pu":[82.0,0.0,17.9,0.7],"ratio":0.8,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"牛腿肉","unit":"100g","grams":100.0,"basis":"生重","p100":[121.0,0.0,21.5,4.0],"pu":[121.0,0.0,21.5,4.0],"ratio":0.7,"oil":0,"pref":"生重"},{"cat":"碳水","name":"馬鈴薯","unit":"100g","grams":100.0,"basis":"熟重","p100":[93.0,21.0,2.5,0.1],"pu":[93.0,21.0,2.5,0.1],"ratio":0.83,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"地瓜","unit":"100g","grams":100.0,"basis":"熟重","p100":[130.0,30.0,2.1,0.2],"pu":[130.0,30.0,2.1,0.2],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"馬鈴薯+地瓜","unit":"100g","grams":100.0,"basis":"熟重","p100":[111.5,25.5,2.3,0.2],"pu":[111.5,25.5,2.3,0.2],"ratio":null,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"燕麥片","unit":"60g","grams":60.0,"basis":"乾重","p100":[380.0,68.0,12.0,7.0],"pu":[228.0,40.8,7.2,4.2],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"恰巴塔","unit":"1顆","grams":100.0,"basis":"成品","p100":[224.4,40.8,10.5,1.8],"pu":[224.4,40.8,10.5,1.8],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"蕎麥麵","unit":"100g","grams":100.0,"basis":"熟重","p100":[99.0,21.4,5.1,0.1],"pu":[99.0,21.4,5.1,0.1],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"藜麥","unit":"100g","grams":100.0,"basis":"熟重","p100":[120.0,21.3,4.4,1.9],"pu":[120.0,21.3,4.4,1.9],"ratio":3.0,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"烏龍麵","unit":"100g","grams":100.0,"basis":"熟重","p100":[105.0,21.6,2.6,0.4],"pu":[105.0,21.6,2.6,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"白飯","unit":"100g","grams":100.0,"basis":"熟重","p100":[156.0,37.1,2.5,0.3],"pu":[156.0,37.1,2.5,0.3],"ratio":2.2,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"藜麥白米","unit":"1份","grams":50.0,"basis":"生重","p100":[366.0,77.2,9.2,1.0],"pu":[183.0,38.6,4.6,0.5],"ratio":2.3,"oil":0,"pref":"生重"},{"cat":"碳水","name":"光合力量吐司","unit":"1份","grams":50.0,"basis":"成品","p100":[254.3,47.2,10.6,0.0],"pu":[127.2,23.6,5.3,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"劍盾青檸吐司","unit":"1份","grams":50.0,"basis":"成品","p100":[260.3,39.2,15.4,2.8],"pu":[130.2,19.6,7.7,1.4],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綜合蔬菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[35.0,5.5,2.1,0.4],"pu":[35.0,5.5,2.1,0.4],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蔬菜","name":"綠貨白花菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[23.0,4.1,1.8,0.5],"pu":[23.0,4.1,1.8,0.5],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綠貨菠菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[23.0,3.8,3.0,0.3],"pu":[23.0,3.8,3.0,0.3],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綠貨羽衣甘藍","unit":"100g","grams":100.0,"basis":"成品","p100":[75.0,5.5,2.5,5.0],"pu":[75.0,5.5,2.5,5.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"吾島酸奶","unit":"1份","grams":100.0,"basis":"成品","p100":[92.2,11.5,12.7,1.0],"pu":[92.2,11.5,12.7,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"熱美式","unit":"1杯","grams":240.0,"basis":"成品","p100":[2.1,0.0,0.0,0.0],"pu":[5.0,0.0,0.0,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"香蕉","unit":"1根","grams":118.0,"basis":"生重","p100":[89.0,22.8,1.1,0.3],"pu":[105.0,26.9,1.3,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"On雙巧高蛋白","unit":"1份","grams":30.0,"basis":"成品","p100":[386.7,10.0,80.0,2.3],"pu":[116.0,3.0,24.0,0.7],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"雙層牛肉吉士堡去醬","unit":"1份","grams":150.0,"basis":"成品","p100":[288.7,20.0,16.7,16.0],"pu":[433.1,30.0,25.1,24.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"板燒雞腿堡去皮去醬","unit":"1份","grams":155.0,"basis":"成品","p100":[256.8,24.5,14.8,11.0],"pu":[398.0,38.0,22.9,17.1],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"低脂肉鬆","unit":"1份","grams":10.0,"basis":"成品","p100":[224.2,1.0,50.8,2.0],"pu":[22.4,0.1,5.1,0.2],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"野人日記餃子","unit":"1顆","grams":20.0,"basis":"成品","p100":[112.8,17.0,6.6,1.9],"pu":[22.6,3.4,1.3,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"麥當勞小杯玉米","unit":"1份","grams":100.0,"basis":"成品","p100":[54.0,7.0,2.0,1.0],"pu":[54.0,7.0,2.0,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"脂肪","name":"橄欖油","unit":"100g","grams":100.0,"basis":"成品","p100":[884.0,0.0,0.0,100.0],"pu":[884.0,0.0,0.0,100.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"藍莓","unit":"1顆","grams":1.5,"basis":"生重","p100":[57.0,14.5,0.7,0.3],"pu":[0.9,0.2,0.0,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"小番茄","unit":"1顆","grams":12.0,"basis":"生重","p100":[30.0,6.6,0.9,0.2],"pu":[3.6,0.8,0.1,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"奇異果","unit":"1顆","grams":75.0,"basis":"生重","p100":[61.0,14.7,1.1,0.5],"pu":[45.8,11.0,0.8,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"柚子","unit":"1瓣","grams":40.0,"basis":"生重","p100":[38.0,9.6,0.8,0.0],"pu":[15.2,3.8,0.3,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"佳德蛋黃酥","unit":"1份","grams":65.0,"basis":"成品","p100":[435.4,46.8,9.2,23.5],"pu":[283.0,30.4,6.0,15.3],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"麥克雞塊","unit":"1塊","grams":16.0,"basis":"成品","p100":[260.0,15.6,14.6,15.6],"pu":[41.6,2.5,2.3,2.5],"ratio":null,"oil":0,"pref":""},{"cat":"蛋白質","name":"象大廚娟豆腐","unit":"100g","grams":100.0,"basis":"成品","p100":[49.0,1.9,4.3,2.7],"pu":[49.0,1.9,4.3,2.7],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"佳德老婆餅","unit":"1份","grams":75.0,"basis":"成品","p100":[422.3,55.7,5.9,19.5],"pu":[316.7,41.8,4.4,14.6],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"綠貨河粉(半麵)","unit":"1份","grams":1000.0,"basis":"成品","p100":[55.0,3.3,4.5,2.8],"pu":[550.0,33.0,45.0,28.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"楚楚園牛肉捲餅","unit":"1份","grams":200.0,"basis":"成品","p100":[228.0,25.2,10.8,9.2],"pu":[456.0,50.4,21.6,18.4],"ratio":null,"oil":0,"pref":""},{"cat":"蛋白質","name":"野人日記花椒水餃","unit":"1顆","grams":20.0,"basis":"成品","p100":[175.0,20.0,12.2,4.8],"pu":[35.0,4.0,2.4,1.0],"ratio":null,"oil":0,"pref":""}];
+const BUNDLED_DB = [{"cat":"蛋白質","name":"煎蛋","unit":"1顆","grams":46.0,"basis":"生重","p100":[143.0,0.7,12.6,9.5],"pu":[65.8,0.3,5.8,4.4],"ratio":null,"oil":5.0,"pref":""},{"cat":"蛋白質","name":"雞胸肉","unit":"100g","grams":100.0,"basis":"生重","p100":[120.0,0.0,22.5,2.6],"pu":[120.0,0.0,22.5,2.6],"ratio":0.75,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"豬里肌","unit":"100g","grams":100.0,"basis":"生重","p100":[119.0,0.0,21.6,3.9],"pu":[119.0,0.0,21.6,3.9],"ratio":0.75,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"蝦仁","unit":"100g","grams":100.0,"basis":"生重","p100":[85.0,0.2,20.1,0.5],"pu":[85.0,0.2,20.1,0.5],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蛋白質","name":"鮭魚去皮","unit":"100g","grams":100.0,"basis":"生重","p100":[208.0,0.0,20.4,13.4],"pu":[208.0,0.0,20.4,13.4],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蛋白質","name":"白肉魚","unit":"100g","grams":100.0,"basis":"生重","p100":[82.0,0.0,17.9,0.7],"pu":[82.0,0.0,17.9,0.7],"ratio":0.8,"oil":5.0,"pref":"生重"},{"cat":"蛋白質","name":"牛腿肉","unit":"100g","grams":100.0,"basis":"生重","p100":[121.0,0.0,21.5,4.0],"pu":[121.0,0.0,21.5,4.0],"ratio":0.7,"oil":0,"pref":"生重"},{"cat":"碳水","name":"馬鈴薯","unit":"100g","grams":100.0,"basis":"熟重","p100":[93.0,21.0,2.5,0.1],"pu":[93.0,21.0,2.5,0.1],"ratio":0.83,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"地瓜","unit":"100g","grams":100.0,"basis":"熟重","p100":[130.0,30.0,2.1,0.2],"pu":[130.0,30.0,2.1,0.2],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"馬鈴薯+地瓜","unit":"100g","grams":100.0,"basis":"熟重","p100":[111.5,25.5,2.3,0.2],"pu":[111.5,25.5,2.3,0.2],"ratio":null,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"燕麥片","unit":"60g","grams":60.0,"basis":"乾重","p100":[380.0,68.0,12.0,7.0],"pu":[228.0,40.8,7.2,4.2],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"恰巴塔","unit":"1顆","grams":100.0,"basis":"成品","p100":[224.4,40.8,10.5,1.8],"pu":[224.4,40.8,10.5,1.8],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"蕎麥麵","unit":"100g","grams":100.0,"basis":"熟重","p100":[99.0,21.4,5.1,0.1],"pu":[99.0,21.4,5.1,0.1],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"藜麥","unit":"100g","grams":100.0,"basis":"熟重","p100":[120.0,21.3,4.4,1.9],"pu":[120.0,21.3,4.4,1.9],"ratio":3.0,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"烏龍麵","unit":"100g","grams":100.0,"basis":"熟重","p100":[105.0,21.6,2.6,0.4],"pu":[105.0,21.6,2.6,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"白飯","unit":"100g","grams":100.0,"basis":"熟重","p100":[156.0,37.1,2.5,0.3],"pu":[156.0,37.1,2.5,0.3],"ratio":2.2,"oil":0,"pref":"熟重"},{"cat":"碳水","name":"藜麥白米","unit":"1份","grams":50.0,"basis":"生重","p100":[366.0,77.2,9.2,1.0],"pu":[183.0,38.6,4.6,0.5],"ratio":2.3,"oil":0,"pref":"生重"},{"cat":"碳水","name":"光合力量吐司","unit":"1份","grams":50.0,"basis":"成品","p100":[254.3,47.2,10.6,0.0],"pu":[127.2,23.6,5.3,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"劍盾青檸吐司","unit":"1份","grams":50.0,"basis":"成品","p100":[260.3,39.2,15.4,2.8],"pu":[130.2,19.6,7.7,1.4],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綜合蔬菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[35.0,5.5,2.1,0.4],"pu":[35.0,5.5,2.1,0.4],"ratio":0.8,"oil":0,"pref":"生重"},{"cat":"蔬菜","name":"綠貨白花菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[23.0,4.1,1.8,0.5],"pu":[23.0,4.1,1.8,0.5],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綠貨菠菜","unit":"100g","grams":100.0,"basis":"熟重","p100":[23.0,3.8,3.0,0.3],"pu":[23.0,3.8,3.0,0.3],"ratio":null,"oil":0,"pref":""},{"cat":"蔬菜","name":"綠貨羽衣甘藍","unit":"100g","grams":100.0,"basis":"成品","p100":[75.0,5.5,2.5,5.0],"pu":[75.0,5.5,2.5,5.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"吾島酸奶","unit":"1份","grams":100.0,"basis":"成品","p100":[92.2,11.5,12.7,1.0],"pu":[92.2,11.5,12.7,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"熱美式","unit":"1杯","grams":240.0,"basis":"成品","p100":[2.1,0.0,0.0,0.0],"pu":[5.0,0.0,0.0,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"香蕉","unit":"1根","grams":118.0,"basis":"生重","p100":[89.0,22.8,1.1,0.3],"pu":[105.0,26.9,1.3,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"On雙巧高蛋白","unit":"1份","grams":30.0,"basis":"成品","p100":[386.7,10.0,80.0,2.3],"pu":[116.0,3.0,24.0,0.7],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"雙層牛肉吉士堡去醬","unit":"1份","grams":150.0,"basis":"成品","p100":[288.7,20.0,16.7,16.0],"pu":[433.1,30.0,25.1,24.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"板燒雞腿堡去皮去醬","unit":"1份","grams":155.0,"basis":"成品","p100":[256.8,24.5,14.8,11.0],"pu":[398.0,38.0,22.9,17.1],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"低脂肉鬆","unit":"1份","grams":10.0,"basis":"成品","p100":[224.2,1.0,50.8,2.0],"pu":[22.4,0.1,5.1,0.2],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"野人日記餃子","unit":"1顆","grams":20.0,"basis":"成品","p100":[112.8,17.0,6.6,1.9],"pu":[22.6,3.4,1.3,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"麥當勞小杯玉米","unit":"1份","grams":100.0,"basis":"成品","p100":[54.0,7.0,2.0,1.0],"pu":[54.0,7.0,2.0,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"脂肪","name":"橄欖油","unit":"100g","grams":100.0,"basis":"成品","p100":[884.0,0.0,0.0,100.0],"pu":[884.0,0.0,0.0,100.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"藍莓","unit":"1顆","grams":1.5,"basis":"生重","p100":[57.0,14.5,0.7,0.3],"pu":[0.9,0.2,0.0,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"小番茄","unit":"1顆","grams":12.0,"basis":"生重","p100":[30.0,6.6,0.9,0.2],"pu":[3.6,0.8,0.1,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"奇異果","unit":"1顆","grams":75.0,"basis":"生重","p100":[61.0,14.7,1.1,0.5],"pu":[45.8,11.0,0.8,0.4],"ratio":null,"oil":0,"pref":""},{"cat":"水果","name":"柚子","unit":"1瓣","grams":40.0,"basis":"生重","p100":[38.0,9.6,0.8,0.0],"pu":[15.2,3.8,0.3,0.0],"ratio":null,"oil":0,"pref":""},{"cat":"碳水","name":"佳德蛋黃酥","unit":"1份","grams":65.0,"basis":"成品","p100":[435.4,46.8,9.2,23.5],"pu":[283.0,30.4,6.0,15.3],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"麥克雞塊","unit":"1塊","grams":16.0,"basis":"成品","p100":[260.0,15.6,14.6,15.6],"pu":[41.6,2.5,2.3,2.5],"ratio":null,"oil":0,"pref":""},{"cat":"蛋白質","name":"象大廚娟豆腐","unit":"100g","grams":100.0,"basis":"成品","p100":[49.0,1.9,4.3,2.7],"pu":[49.0,1.9,4.3,2.7],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"佳德老婆餅","unit":"1份","grams":75.0,"basis":"成品","p100":[422.3,55.7,5.9,19.5],"pu":[316.7,41.8,4.4,14.6],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"綠貨河粉(半麵)","unit":"1份","grams":1000.0,"basis":"成品","p100":[55.0,3.3,4.5,2.8],"pu":[550.0,33.0,45.0,28.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"楚楚園牛肉捲餅","unit":"1份","grams":200.0,"basis":"成品","p100":[228.0,25.2,10.8,9.2],"pu":[456.0,50.4,21.6,18.4],"ratio":null,"oil":0,"pref":""},{"cat":"蛋白質","name":"野人日記花椒水餃","unit":"1顆","grams":20.0,"basis":"成品","p100":[175.0,20.0,12.2,4.8],"pu":[35.0,4.0,2.4,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"其他","name":"青花椒魚水餃","unit":"1顆","grams":35.0,"basis":"成品","p100":[100.0,11.7,6.9,2.9],"pu":[35.0,4.1,2.4,1.0],"ratio":null,"oil":0,"pref":""},{"cat":"蛋白質","name":"青花椒蛋","unit":"1份","grams":40.0,"basis":"成品","p100":[160.0,3.8,14.5,9.5],"pu":[64.0,1.5,5.8,3.8],"ratio":null,"oil":0,"pref":""}];
 const BUNDLED_AT = "2026-11-24";
 const SYNC_URL = "https://script.google.com/macros/s/AKfycbzZDKeK-itFIvG279MDU8MEp740LA1n1a5i37rxIGrC0HtB8MzZ5bzLoVDw1i1ihf7U/exec";
 const CAT_ORDER = ["蛋白質","碳水","蔬菜","水果","脂肪","其他"];
@@ -196,6 +203,7 @@ const S = Object.assign({
 const db = () => S.db || BUNDLED_DB;
 const editingSet = () => S.editingSaved ? S.saved.find(x => x.id === S.editingSaved) || null : null;   // 套餐被刪掉就自動視為沒在修改
 const findFood = name => db().find(f => f.name === name);
+const foodOf = it => it.custom || findFood(it.food);   // 臨時品項自帶營養素資料，不查資料庫
 
 let view = {tab:"calc", sub:null, openId:null};
 
@@ -227,7 +235,7 @@ function defaultOpt(f){
   return o[0]?.k || "g_base";
 }
 function calc(it){
-  const f = findFood(it.food);
+  const f = foodOf(it);
   const z = {kcal:0,c:0,p:0,f:0,ok:false};
   if(!f) return z;
   const q = parseFloat(it.qty);
@@ -249,7 +257,7 @@ const k0 = n => Math.round(n).toLocaleString("zh-TW");
 const g1 = n => (Math.round(n*10)/10).toFixed(1).replace(/\.0$/,"");
 
 function describe(it){
-  const f = findFood(it.food); if(!f) return "";
+  const f = foodOf(it); if(!f) return "";
   const o = options(f).find(x=>x.k===it.opt);
   let s;
   if(it.opt === "unit") s = `${it.qty} ${o ? o.label.replace(/（.*）/,"") : "份"}`;
@@ -288,7 +296,7 @@ function foodsIn(cat){
   return list.sort((a,b) => (S.recent[b.name]||0) - (S.recent[a.name]||0));
 }
 function itemCard(it, i){
-  const f = findFood(it.food);
+  const f = foodOf(it);
   const opts = options(f);
   const r = calc(it);
   let hint = "", warn = false;
@@ -304,7 +312,7 @@ function itemCard(it, i){
       <div class="meals" role="group" aria-label="餐別">
         ${MEAL_BUTTONS.map(m=>`<button type="button" class="meal" data-meal="${m}" aria-pressed="${it.meal===m}">${m}</button>`).join("")}
       </div>
-      <div class="row">
+      ${it.custom ? `<div class="tmpname"><span class="tag">臨時</span><b>${esc(it.food)}</b><span class="hint">${esc(it.custom.cat)}・不會存進資料庫</span></div>` : `<div class="row">
         <select data-k="cat" aria-label="類型" id="cat-${it.id}">
           ${cats().map(c=>`<option ${c===it.cat?"selected":""}>${c}</option>`).join("")}
         </select>
@@ -312,7 +320,7 @@ function itemCard(it, i){
           <option value="">選擇食物</option>
           ${foodsIn(it.cat).map(x=>`<option ${x.name===it.food?"selected":""}>${esc(x.name)}</option>`).join("")}
         </select>
-      </div>
+      </div>`}
       <div class="row qty">
         <div class="qtybox"><input data-k="qty" id="qty-${it.id}" type="text" inputmode="decimal" placeholder="份量" value="${esc(it.qty)}" aria-label="份量"></div>
         <select data-k="opt" id="opt-${it.id}" aria-label="單位" ${f?"":"disabled"}>
@@ -365,7 +373,7 @@ function renderTotals(){
 }
 function renderCalc(){
   const src = editingSet();
-  $app.innerHTML = `<header class="head"><h1>營養素計算機</h1><small>${src ? `<span class="tag">修改中：${esc(src.name)}</span>` : S.sample ? '<span class="tag">範例，直接改就好</span>' : `資料 ${S.dbAt || BUNDLED_AT}`}</small></header>
+  $app.innerHTML = `<header class="head"><div class="ttl"><button class="clr" data-act="clearAll" aria-label="清空所有品項">清空</button><h1>營養素計算機</h1></div><small>${src ? `<span class="tag">修改中：${esc(src.name)}</span>` : S.sample ? '<span class="tag">範例，直接改就好</span>' : `資料 ${S.dbAt || BUNDLED_AT}`}</small></header>
     <div class="stack" id="cards">${S.items.map(itemCard).join("")}</div>
     <div class="btns">
       <button class="btn dashed" data-act="add">＋ 新增品項</button>
@@ -441,35 +449,39 @@ function renderSettings(){
     <section class="panel">
       <h2>新增品項</h2>
       <p class="hint">會寫進 Google Sheet 的 Food DB，並馬上出現在選單裡。需要網路。</p>
-      <div class="row">
-        <label class="fl">品項名稱<input id="nf-name" maxlength="40" placeholder="例如：希臘優格"></label>
-        <label class="fl">類別<select id="nf-cat">${[...new Set([...cats(), ...CAT_ORDER])].map(c=>`<option>${c}</option>`).join("")}</select></label>
-      </div>
-      <div class="row">
-        <label class="fl">數值是<select id="nf-type"><option value="100g">每 100g</option><option value="serving">每一份</option></select></label>
-        <label class="fl">秤重基準<select id="nf-basis"><option>成品</option><option>生重</option><option>熟重</option><option>乾重</option></select></label>
-      </div>
-      <div class="row" id="nf-serving" hidden>
-        <label class="fl">單位<input id="nf-unit" value="份" maxlength="6" placeholder="份、片、顆"></label>
-        <label class="fl">一份幾克（選填）<input id="nf-grams" inputmode="decimal" placeholder="不知道就留空"></label>
-      </div>
-      <div class="goals">
-        <label>熱量 kcal<input id="nf-kcal" inputmode="decimal"></label>
-        <label>碳水 g<input id="nf-c" inputmode="decimal"></label>
-        <label>蛋白質 g<input id="nf-p" inputmode="decimal"></label>
-        <label>脂肪 g<input id="nf-f" inputmode="decimal"></label>
-      </div>
-      <p class="hint" id="nf-check" hidden></p>
+      ${foodFields("nf")}
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612041706</p>
+    <p class="hint" style="text-align:center">App 版本 202612071055</p>
   </div>`;
 }
+/* 新增品項的表單欄位：設定頁（nf）與計算機的臨時品項（tf）共用同一份 */
+function foodFields(p){
+  return `<div class="row">
+        <label class="fl">品項名稱<input id="${p}-name" maxlength="40" placeholder="例如：希臘優格"></label>
+        <label class="fl">類別<select id="${p}-cat">${[...new Set([...cats(), ...CAT_ORDER])].map(c=>`<option>${c}</option>`).join("")}</select></label>
+      </div>
+      <div class="row">
+        <label class="fl">數值是<select id="${p}-type"><option value="100g">每 100g</option><option value="serving">每一份</option></select></label>
+        <label class="fl">秤重基準<select id="${p}-basis"><option>成品</option><option>生重</option><option>熟重</option><option>乾重</option></select></label>
+      </div>
+      <div class="row" id="${p}-serving" hidden>
+        <label class="fl">單位<input id="${p}-unit" value="份" maxlength="6" placeholder="份、片、顆"></label>
+        <label class="fl">一份幾克（選填）<input id="${p}-grams" inputmode="decimal" placeholder="不知道就留空"></label>
+      </div>
+      <div class="goals">
+        <label>熱量 kcal<input id="${p}-kcal" inputmode="decimal"></label>
+        <label>碳水 g<input id="${p}-c" inputmode="decimal"></label>
+        <label>蛋白質 g<input id="${p}-p" inputmode="decimal"></label>
+        <label>脂肪 g<input id="${p}-f" inputmode="decimal"></label>
+      </div>
+      <p class="hint" id="${p}-check" hidden></p>`;
+}
 /* 碳蛋脂推算的熱量和填的熱量差很多時提醒（例如把一份的數值填成每 100g） */
-function checkNewFood(){
-  const v = k => parseFloat(document.getElementById("nf-"+k)?.value);
-  const el = document.getElementById("nf-check"); if(!el) return;
+function checkNewFood(p = "nf"){
+  const v = k => parseFloat(document.getElementById(p+"-"+k)?.value);
+  const el = document.getElementById(p+"-check"); if(!el) return;
   const k = v("kcal"), est = (v("c")||0)*4 + (v("p")||0)*4 + (v("f")||0)*9;
   const off = k > 0 && est > 0 && Math.abs(est-k) > 15 && Math.abs(est-k)/k > 0.15;
   el.hidden = !off;
@@ -522,8 +534,8 @@ document.addEventListener("input", e => {
   if(id === "prompt"){ S.prompt = e.target.value; save() }
   if(id === "syncUrl"){ S.syncUrl = e.target.value.trim(); save() }
   if(id === "nf-pin"){ S.writePin = e.target.value.trim(); save() }
-  if(id === "nf-type") document.getElementById("nf-serving").hidden = e.target.value !== "serving";
-  if(id && /^nf-(kcal|c|p|f)$/.test(id)) checkNewFood();
+  if(id && /^(nf|tf)-type$/.test(id)) document.getElementById(id.slice(0,2)+"-serving").hidden = e.target.value !== "serving";
+  if(id && /^(nf|tf)-(kcal|c|p|f)$/.test(id)) checkNewFood(id.slice(0,2));
 });
 
 document.addEventListener("click", async e => {
@@ -548,11 +560,47 @@ document.addEventListener("click", async e => {
     case "add":
       sheet(`<h2>新增品項</h2>
         <button class="btn primary" data-act="addBlank">自行填寫</button>
+        <button class="btn" data-act="addTemp">新增臨時品項</button>
         <p class="hint">帶入已儲存套餐（會加在目前的品項後面）</p>
         ${S.saved.length ? `<ol class="list">${S.saved.map((s,i)=>
           `<li><button data-act="addSet" data-set="${s.id}">${savedRow(s,i)}</button></li>`).join("")}</ol>`
         : `<div class="empty" style="padding:20px 12px">還沒有已儲存的套餐。<br>在計算結果頁按「儲存紀錄」後，就能在這裡帶入。</div>`}
         <button class="btn" data-close>取消</button>`); break;
+    case "addTemp":
+      sheet(`<h2>新增臨時品項</h2>
+        <p class="hint">只用在這次計算，不會寫進 Google Sheet，也不會出現在食物選單。存成套餐或今日菜單時會一起保留。</p>
+        ${foodFields("tf")}
+        <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="addTempOk">加入計算機</button></div>`);
+      setTimeout(()=>document.getElementById("tf-name")?.focus(), 50); break;
+    case "addTempOk": {
+      const val = k => document.getElementById("tf-"+k).value.trim();
+      const name = val("name");
+      if(!name){ toast("請填品項名稱"); break }
+      const nums = ["kcal","c","p","f"].map(k => val(k));
+      if(nums.some(v => v === "" || isNaN(Number(v)) || Number(v) < 0)){ toast("熱量和碳蛋脂都要填 0 以上的數字，沒有就填 0"); break }
+      const n = nums.map(Number), perServing = val("type") === "serving";
+      const grams = parseFloat(val("grams")) > 0 ? parseFloat(val("grams")) : null;
+      const r1 = x => Math.round(x * 10) / 10;
+      // 做成跟資料庫食物一樣的格式，計算、單位選項、表格、複製全部沿用同一套邏輯
+      const custom = perServing
+        ? {cat:val("cat"), name, unit:"1" + (val("unit") || "份"), grams, basis:val("basis"),
+           p100: grams ? n.map(x => r1(x / grams * 100)) : [null,null,null,null], pu:n, ratio:null, oil:0, pref:"", temp:true}
+        : {cat:val("cat"), name, unit:"100g", grams:100, basis:val("basis"), p100:n, pu:n, ratio:null, oil:0, pref:"", temp:true};
+      touch(); closeSheet();
+      const last = S.items[S.items.length-1];
+      S.items = S.items.filter(it => it.food || it.custom);   // 先清掉還沒選食物的空白格
+      const it = {id:uid(), meal:last?.meal || "", cat:custom.cat, food:name, custom, qty: perServing ? "1" : "", opt:defaultOpt(custom), oil:"0"};
+      S.items.push(it); save(); renderCalc(); renderTotals();
+      const q = document.getElementById("qty-"+it.id); q?.scrollIntoView({block:"center"}); if(!perServing) q?.focus();
+      toast(`已加入臨時品項「${name}」`) } break;
+    case "clearAll": {
+      const n = S.items.filter(it => it.food || it.custom).length;
+      if(!n){ toast("目前沒有品項"); break }
+      sheet(`<h2>清空計算機？</h2><p class="hint">目前的 ${n} 個品項會全部移除。已儲存的套餐和今日菜單不受影響。</p>
+        <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="clearOk" style="background:var(--danger);border-color:var(--danger)">清空</button></div>`) } break;
+    case "clearOk":
+      S.items = [{id:uid(), meal:"", cat:"蛋白質", food:"", qty:"", opt:"g_base", oil:"0"}];
+      S.editingSaved = null; S.sample = false; save(); closeSheet(); renderCalc(); renderTotals(); window.scrollTo(0,0); toast("已清空"); break;
     case "addBlank": touch(); { closeSheet(); const last = S.items[S.items.length-1];
       S.items.push({id:uid(), meal:last?.meal || "", cat:last?.cat || "蛋白質", food:"", qty:"", opt:"g_base", oil:"0"}); save(); renderCalc(); renderTotals();
       const nid = S.items[S.items.length-1].id; document.getElementById("food-"+nid)?.scrollIntoView({block:"center"}) } break;
