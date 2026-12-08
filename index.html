@@ -64,6 +64,8 @@ h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin:0}
 .meal[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 tr.grp td{font-size:.75rem;letter-spacing:.12em;color:var(--accent);font-weight:700;background:var(--bg);padding-top:8px;padding-bottom:6px}
 tr.grp.none td{color:var(--danger)}
+tr.sub td{font-weight:700;font-size:.85rem;background:var(--bg);border-top:1px dashed var(--line);border-bottom:1px solid var(--line)}
+tr.sub td:first-child{color:var(--accent);font-size:.8rem;letter-spacing:.06em}
 .idx{font-family:var(--serif);font-size:1.25rem;color:var(--accent);line-height:1;padding-top:10px;text-align:center}
 .fields{display:flex;flex-direction:column;gap:8px;min-width:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -343,10 +345,21 @@ function table(items, withRemain){
   const G = S.goals;
   const rem = withRemain && G && G.kcal > 0 ? {kcal:G.kcal-t.kcal, c:G.c-t.c, p:G.p-t.p, f:G.f-t.f} : null;
   const cell = (v,fmt) => `<td class="${v<0?"neg":""}">${fmt(v)}</td>`;
-  let lastMeal = null;
-  const body = rows.map(it=>{ const r=calc(it); const m = mealName(it.meal);
-    const head = m !== lastMeal ? `<tr class="grp${m==="無"?" none":""}"><td colspan="5">${m}</td></tr>` : ""; lastMeal = m;
-    return head + `<tr><td>${esc(it.food)}<small>${esc(describe(it))}</small></td><td>${k0(r.kcal)}</td><td>${g1(r.c)}</td><td>${g1(r.p)}</td><td>${g1(r.f)}</td></tr>`}).join("");
+  // 依餐別分組：小標題 → 品項 → 小計（只有一餐時小計會等於 Total，就不顯示）
+  const groups = [];
+  for(const it of rows){
+    const m = mealName(it.meal);
+    if(!groups.length || groups[groups.length-1].m !== m) groups.push({m, items:[]});
+    groups[groups.length-1].items.push(it);
+  }
+  const showSub = groups.length > 1;
+  const body = groups.map(g => {
+    const st = sum(g.items.map(calc));
+    return `<tr class="grp${g.m==="無"?" none":""}"><td colspan="5">${g.m}</td></tr>`
+      + g.items.map(it => { const r = calc(it);
+          return `<tr><td>${esc(it.food)}<small>${esc(describe(it))}</small></td><td>${k0(r.kcal)}</td><td>${g1(r.c)}</td><td>${g1(r.p)}</td><td>${g1(r.f)}</td></tr>` }).join("")
+      + (showSub ? `<tr class="sub"><td>${g.m === "無" ? "未分類" : g.m}小計</td><td>${k0(st.kcal)}</td><td>${g1(st.c)}</td><td>${g1(st.p)}</td><td>${g1(st.f)}</td></tr>` : "");
+  }).join("");
   return `<div class="tablewrap"><table>
     <thead><tr><th>品項</th><th>熱量</th><th>碳</th><th>蛋</th><th>脂</th></tr></thead>
     <tbody>${body || `<tr><td colspan="5" class="muted">還沒有填好的品項</td></tr>`}</tbody>
@@ -453,7 +466,7 @@ function renderSettings(){
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612071055</p>
+    <p class="hint" style="text-align:center">App 版本 202612081616</p>
   </div>`;
 }
 /* 新增品項的表單欄位：設定頁（nf）與計算機的臨時品項（tf）共用同一份 */
