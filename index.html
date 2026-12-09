@@ -297,7 +297,7 @@ function packBackup(obj){
 function unpackBackup(text){
   const t = String(text || "").replace(/\s+/g, "");
   if(!t) throw new Error("還沒有貼上內容");
-  if(!t.startsWith("NUTRI1:")) throw new Error("這不是營養素計算的備份（開頭應該是 NUTRI1:），請確認整段都有複製到");
+  if(!/^nutri1:/i.test(t)) throw new Error("這不是營養素計算的備份（開頭應該是 NUTRI1:），請確認整段都有複製到");   // iOS 自動修正會把 NUTRI1 改成 Nutri1，不分大小寫
   let b;
   try{ b = JSON.parse(decodeURIComponent(escape(atob(t.slice(7))))) }
   catch(e){ throw new Error("備份內容不完整或被改到了，請重新複製整段再貼一次") }
@@ -503,7 +503,7 @@ function renderSettings(){
       <p class="hint">要刪掉主畫面的 App（例如更換圖示）或換手機前，先按「匯出資料」並貼到備忘錄存起來；重新加入後按「匯入資料」貼上即可還原。包含已儲存套餐、今日菜單、每日目標、寫入密碼與計算機目前的品項。食物資料庫在 Google Sheet，不用備份。</p>
       <div class="btns two"><button class="btn" data-act="exportData">匯出資料</button><button class="btn" data-act="importData">匯入資料</button></div>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612091535</p>
+    <p class="hint" style="text-align:center">App 版本 202612091548</p>
   </div>`;
 }
 /* 新增品項的表單欄位：設定頁（nf）與計算機的臨時品項（tf）共用同一份 */
@@ -653,7 +653,7 @@ document.addEventListener("click", async e => {
       copy(packBackup(payload), `已複製備份（${S.saved.length} 組套餐），請貼到備忘錄存起來`) } break;
     case "importData":
       sheet(`<h2>匯入資料</h2><p class="hint">貼上之前「匯出資料」複製的那段文字（NUTRI1: 開頭）。</p>
-        <textarea id="impText" placeholder="NUTRI1:…" style="min-height:140px"></textarea>
+        <textarea id="impText" placeholder="NUTRI1:…" style="min-height:140px" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea>
         <p class="hint warn" id="impMsg" hidden></p>
         <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="importCheck">下一步</button></div>`);
       setTimeout(()=>document.getElementById("impText")?.focus(), 50); break;

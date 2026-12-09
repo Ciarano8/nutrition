@@ -2,7 +2,7 @@
 //  - App 本體（網頁本身）：有網路就先抓最新版（跳過 HTTP 快取），沒網路才用手機裡存的版本 → 發布後重開一次就是新版
 //  - 圖示、manifest、字型：先用快取、背景更新
 //  - 同步接口（Google）不經過這裡
-const CACHE = "nutri-202612091535";
+const CACHE = "nutri-202612091548";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
