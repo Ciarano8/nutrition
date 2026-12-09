@@ -64,6 +64,8 @@ h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin:0}
 .meal[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 tr.grp td{font-size:.75rem;letter-spacing:.12em;color:var(--accent);font-weight:700;background:var(--bg);padding-top:8px;padding-bottom:6px}
 tr.grp.none td{color:var(--danger)}
+.implist{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.hint.warn{color:var(--danger)}
 .kj{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}
 .kj-eq{padding-bottom:10px;color:var(--muted)}
 .kj-out{padding-bottom:9px;color:var(--muted)}
@@ -287,8 +289,25 @@ function toText(items){
   return byMeal(items.filter(it => calc(it).ok)).map(it => { const r = calc(it);
     return `${mealName(it.meal)}｜${it.food}（${describe(it)}）：${k0(r.kcal)} kcal｜碳 ${g1(r.c)}g｜蛋 ${g1(r.p)}g｜脂 ${g1(r.f)}g` }).join(String.fromCharCode(10));
 }
-async function copy(text){
-  try{ await navigator.clipboard.writeText(text); toast("已複製") }
+/* ===== 備份：打包成一段文字（JSON → UTF-8 → base64，前面加 NUTRI1:），匯入前檢查格式 ===== */
+let pendingImport = null;
+function packBackup(obj){
+  return "NUTRI1:" + btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+}
+function unpackBackup(text){
+  const t = String(text || "").replace(/\s+/g, "");
+  if(!t) throw new Error("還沒有貼上內容");
+  if(!t.startsWith("NUTRI1:")) throw new Error("這不是營養素計算的備份（開頭應該是 NUTRI1:），請確認整段都有複製到");
+  let b;
+  try{ b = JSON.parse(decodeURIComponent(escape(atob(t.slice(7))))) }
+  catch(e){ throw new Error("備份內容不完整或被改到了，請重新複製整段再貼一次") }
+  const d = b && b.data;
+  if(b.app !== "nutri-calc" || !d || !Array.isArray(d.saved)) throw new Error("備份格式不對，無法還原");
+  if(d.saved.some(s => !s || !s.id || !Array.isArray(s.items))) throw new Error("備份裡的套餐資料有缺漏，無法還原");
+  return b;
+}
+async function copy(text, msg = "已複製"){
+  try{ await navigator.clipboard.writeText(text); toast(msg) }
   catch(e){ sheet(`<h2>手動複製</h2><p class="hint">這個環境不允許自動複製，請長按下面的文字全選複製。</p><textarea id="cp" readonly style="min-height:220px">${esc(text)}</textarea><button class="btn" data-close>關閉</button>`);
     const t = document.getElementById("cp"); t.focus(); t.select() }
 }
@@ -479,7 +498,12 @@ function renderSettings(){
       <label class="fl">寫入密碼<input id="nf-pin" inputmode="numeric" maxlength="12" value="${esc(S.writePin || "")}" placeholder="第一次使用時填，之後會記住"></label>
       <button class="btn primary" data-act="addFood">新增到食物資料庫</button>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612091522</p>
+    <section class="panel">
+      <h2>備份與還原</h2>
+      <p class="hint">要刪掉主畫面的 App（例如更換圖示）或換手機前，先按「匯出資料」並貼到備忘錄存起來；重新加入後按「匯入資料」貼上即可還原。包含已儲存套餐、今日菜單、每日目標、寫入密碼與計算機目前的品項。食物資料庫在 Google Sheet，不用備份。</p>
+      <div class="btns two"><button class="btn" data-act="exportData">匯出資料</button><button class="btn" data-act="importData">匯入資料</button></div>
+    </section>
+    <p class="hint" style="text-align:center">App 版本 202612091535</p>
   </div>`;
 }
 /* 新增品項的表單欄位：設定頁（nf）與計算機的臨時品項（tf）共用同一份 */
@@ -623,6 +647,49 @@ document.addEventListener("click", async e => {
       S.items.push(it); save(); renderCalc(); renderTotals();
       const q = document.getElementById("qty-"+it.id); q?.scrollIntoView({block:"center"}); if(!perServing) q?.focus();
       toast(`已加入臨時品項「${name}」`) } break;
+    case "exportData": {
+      const payload = {app:"nutri-calc", v:1, at:Date.now(), data:{
+        saved:S.saved, today:S.today, goals:S.goals, writePin:S.writePin || "", recent:S.recent, items:S.items}};
+      copy(packBackup(payload), `已複製備份（${S.saved.length} 組套餐），請貼到備忘錄存起來`) } break;
+    case "importData":
+      sheet(`<h2>匯入資料</h2><p class="hint">貼上之前「匯出資料」複製的那段文字（NUTRI1: 開頭）。</p>
+        <textarea id="impText" placeholder="NUTRI1:…" style="min-height:140px"></textarea>
+        <p class="hint warn" id="impMsg" hidden></p>
+        <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="importCheck">下一步</button></div>`);
+      setTimeout(()=>document.getElementById("impText")?.focus(), 50); break;
+    case "importCheck": {
+      const msgEl = document.getElementById("impMsg");
+      try{
+        const b = unpackBackup(document.getElementById("impText").value);
+        pendingImport = b;
+        const d = b.data, have = new Set(S.saved.map(x => x.id));
+        const upd = d.saved.filter(x => have.has(x.id)).length;
+        const when = new Date(b.at).toLocaleString("zh-TW", {year:"numeric", month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false});
+        sheet(`<h2>確認還原</h2><p class="hint">備份時間：${when}</p>
+          <ul class="implist">
+            <li>已儲存套餐 <b>${d.saved.length}</b> 組${upd ? `（其中 ${upd} 組手機裡已有，會更新成備份的版本）` : ""}；手機裡原有的其他套餐會保留</li>
+            <li>今日菜單：${d.today ? `<b>有</b>（${d.today.items.length} 項，會取代目前的）` : "備份裡沒有"}</li>
+            <li>每日目標：${d.goals ? `<b>${k0(d.goals.kcal)}</b> kcal／碳 ${d.goals.c}／蛋 ${d.goals.p}／脂 ${d.goals.f}` : "備份裡沒有"}</li>
+            <li>寫入密碼：${d.writePin ? "<b>有</b>" : "沒有"}</li>
+            <li>計算機品項：${(d.items || []).filter(x => x.food || x.custom).length} 項（會取代目前計算機裡的）</li>
+          </ul>
+          <div class="btns two"><button class="btn" data-close>取消</button><button class="btn primary" data-act="importOk">還原</button></div>`);
+      }catch(err){ msgEl.hidden = false; msgEl.textContent = err.message }
+    } break;
+    case "importOk": {
+      if(!pendingImport) break;
+      const d = pendingImport.data;
+      const byId = new Map(S.saved.map(x => [x.id, x]));
+      d.saved.forEach(x => byId.set(x.id, x));                   // 同一組以備份為準，其餘保留
+      const importedIds = new Set(d.saved.map(x => x.id));
+      S.saved = [...d.saved, ...S.saved.filter(x => !importedIds.has(x.id))];
+      if(d.today) S.today = d.today;
+      if(d.goals) S.goals = d.goals;
+      if(d.writePin) S.writePin = d.writePin;
+      if(d.recent) S.recent = Object.assign({}, S.recent, d.recent);
+      if(Array.isArray(d.items) && d.items.length) { S.items = d.items; S.sample = false }
+      S.editingSaved = null; pendingImport = null;
+      save(); closeSheet(); render(); toast(`已還原 ${d.saved.length} 組套餐`) } break;
     case "clearAll": {
       const n = S.items.filter(it => it.food || it.custom).length;
       if(!n){ toast("目前沒有品項"); break }
