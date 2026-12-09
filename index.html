@@ -92,6 +92,22 @@ select:disabled{opacity:.5}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .qtybox{position:relative}
 .qtybox input{padding-right:8px;font-variant-numeric:tabular-nums;font-size:1.05rem}
+/* 計算機卡片緊湊版（2026-12-09，Ciara 要一屏多看幾張）：只壓留白與內距；輸入框字級維持 16px，避免 iPhone 點擊放大 */
+.stack{gap:8px}
+.card{padding:9px 6px 9px 10px;gap:6px;grid-template-columns:24px 1fr 30px}
+.card .fields{gap:5px}
+.card .row{gap:6px}
+.card select,.card input{padding:5px 9px;line-height:1.25;border-radius:8px}
+.card select{padding-right:24px}
+.card .meals{gap:5px}
+.card .meal{padding:2px 0;font-size:.8rem}
+.card .idx{padding-top:4px;font-size:1.1rem}
+.card .x{width:30px;height:26px;font-size:16px}
+.card .hint{font-size:.72rem;line-height:1.3}
+.card .oil{font-size:.82rem;gap:6px}
+.card .oil input{width:72px}
+.card .line{padding-top:5px;font-size:.8rem}
+.card .tmpname{padding:2px 0 0}
 
 /* 按鈕 */
 .btn{font:inherit;font-weight:500;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;width:100%;text-align:center}
@@ -503,7 +519,7 @@ function renderSettings(){
       <p class="hint">要刪掉主畫面的 App（例如更換圖示）或換手機前，先按「匯出資料」並貼到備忘錄存起來；重新加入後按「匯入資料」貼上即可還原。包含已儲存套餐、今日菜單、每日目標、寫入密碼與計算機目前的品項。食物資料庫在 Google Sheet，不用備份。</p>
       <div class="btns two"><button class="btn" data-act="exportData">匯出資料</button><button class="btn" data-act="importData">匯入資料</button></div>
     </section>
-    <p class="hint" style="text-align:center">App 版本 202612091548</p>
+    <p class="hint" style="text-align:center">App 版本 202612091556</p>
   </div>`;
 }
 /* 新增品項的表單欄位：設定頁（nf）與計算機的臨時品項（tf）共用同一份 */
